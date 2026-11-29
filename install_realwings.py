@@ -747,7 +747,7 @@ def auto_install_realwings_sources(aircraft_dir: Path, target_folder_name: str) 
     """
     target_dir = aircraft_dir / "objects" / target_folder_name
 
-    pattern = re.compile(r"^RealWings\d{3}$", re.IGNORECASE)
+    pattern = re.compile(r"^(?:ceo|neo)/RealWings\d{3}$", re.IGNORECASE)
     n_copied = 0
     n_skipped = 0
     scanned_any = False
@@ -758,8 +758,9 @@ def auto_install_realwings_sources(aircraft_dir: Path, target_folder_name: str) 
         for path in src_root.rglob("*"):
             if not path.is_file():
                 continue
-            # Only copy files whose immediate parent is a RealWingsNNN folder
-            if not pattern.match(path.parent.name):
+            # Only copy files whose parent folder is CEO/RealWingsNNN or NEO/RealWingsNNN
+            rel_parent = path.parent.relative_to(src_root).as_posix()
+            if not pattern.match(rel_parent):
                 continue
             target_dir.mkdir(parents=True, exist_ok=True)
             dest = target_dir / path.name
